@@ -10,14 +10,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import se.mickelus.tetra.event.ModularLooseProjectilesEvent;
 import se.mickelus.tetra.items.modular.ModularItem;
 import se.mickelus.tetra.items.modular.impl.bow.ModularBowItem;
-import se.mickelus.tetra.items.modular.impl.crossbow.ModularCrossbowItem;
+import se.mickelus.tetra.items.modular.impl.crossbow.AbstractModularCrossbowItem;
 
 public class ArrowUtil {
 
     public static void addTags(ItemStack bowStack, AbstractArrow arrow, Player player, int drawProgress) {
 
         if (bowStack.getItem() instanceof ModularItem modularItem) {
-            if (modularItem instanceof ModularBowItem || modularItem instanceof ModularCrossbowItem) {
+            if (modularItem instanceof ModularBowItem || modularItem instanceof AbstractModularCrossbowItem) {
                 boolean aetheric = modularItem.getEffectLevel(bowStack, AethericEffect.aetheric) > 0;
                 boolean ambrosia_seeker = modularItem.getEffectLevel(bowStack, AmbrosiaSeekerEffect.ambrosia_seeker_weapon) > 0;
                 boolean levitator = modularItem.getEffectLevel(bowStack, LevitatorEffect.levitator_weapon) > 0;
@@ -53,7 +53,7 @@ public class ArrowUtil {
     public static AbstractArrow replaceArrow(ItemStack bowStack, AbstractArrow arrow, Player player, int drawProgress) {
 
         if (bowStack.getItem() instanceof ModularItem modularItem) {
-            if (modularItem instanceof ModularBowItem || modularItem instanceof ModularCrossbowItem) {
+            if (modularItem instanceof ModularBowItem || modularItem instanceof AbstractModularCrossbowItem) {
                 boolean aetheric = modularItem.getEffectLevel(bowStack, AethericEffect.aetheric) > 0;
                 boolean ambrosia_seeker = modularItem.getEffectLevel(bowStack, AmbrosiaSeekerEffect.ambrosia_seeker_weapon) > 0;
                 boolean levitator = modularItem.getEffectLevel(bowStack, LevitatorEffect.levitator_weapon) > 0;

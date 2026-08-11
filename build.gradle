@@ -123,8 +123,8 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     //Tetra (requires mutil)
-    implementation fg.deobf("curse.maven:tetra-289712:6096160")
-    implementation fg.deobf("curse.maven:mutil-351914:4824501")
+    implementation fg.deobf("curse.maven:tetra-289712:8087612")
+    implementation fg.deobf("curse.maven:mutil-351914:7772906")
 
     //Aether
     implementation fg.deobf("curse.maven:aether-255308:5889509")
