@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractArrow.class)
-public class MixinAbstractArrow {
+public abstract class MixinAbstractArrow {
     @Shadow
     protected boolean inGround;
     @Shadow

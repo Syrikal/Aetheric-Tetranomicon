@@ -1,5 +1,6 @@
 package com.syric.aetheric_tetranomicon.effects;
 
+import com.syric.aetheric_tetranomicon.AethericTetranomicon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -19,35 +20,27 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import se.mickelus.tetra.blocks.workbench.gui.WorkbenchStatsGui;
-import se.mickelus.tetra.effect.ItemEffect;
-import se.mickelus.tetra.gui.stats.bar.GuiStatBar;
-import se.mickelus.tetra.gui.stats.getter.IStatGetter;
-import se.mickelus.tetra.gui.stats.getter.LabelGetterBasic;
-import se.mickelus.tetra.gui.stats.getter.StatGetterEffectLevel;
-import se.mickelus.tetra.gui.stats.getter.TooltipGetterNone;
+import net.minecraftforge.fml.common.Mod;
 import se.mickelus.tetra.items.modular.ModularItem;
-import se.mickelus.tetra.items.modular.impl.holo.gui.craft.HoloStatsGui;
 
 import java.util.List;
 import java.util.Optional;
 
+import static com.syric.aetheric_tetranomicon.registry.ATTetraItemEffects.phoenix;
+
+@Mod.EventBusSubscriber(modid = AethericTetranomicon.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class PhoenixEffect {
-    public static final ItemEffect phoenix = ItemEffect.get("aetheric_tetranomicon:phoenix");
 
     /**
      * Phoenix tools auto-smelt block drops.
      * Code from Aether: Lost Content used as reference.
      */
     @SubscribeEvent
-    public void destroyBlock(BlockEvent.BreakEvent event) {
+    public static void destroyBlock(BlockEvent.BreakEvent event) {
         LevelAccessor levelAccessor = event.getLevel();
 
         if (levelAccessor instanceof ServerLevel level) {
@@ -55,6 +48,8 @@ public class PhoenixEffect {
             BlockState state = event.getState();
             BlockPos pos = event.getPos();
             ItemStack heldStack = player.getMainHandItem();
+
+//            AethericTetranomicon.LOGGER.info("Running phoenix autosmelt event");
 
             if (heldStack.getItem() instanceof ModularItem item) {
                 int effectLevel = item.getEffectLevel(heldStack, phoenix);
@@ -92,7 +87,7 @@ public class PhoenixEffect {
      * Phoenix weapons deal 120% damage to burning targets.
      */
     @SubscribeEvent
-    public void onLivingDamage(LivingDamageEvent event) {
+    public static void onLivingDamage(LivingDamageEvent event) {
         LivingEntity target = event.getEntity();
         DamageSource damageSource = event.getSource();
         Entity sourceEntity = damageSource.getDirectEntity();
@@ -119,7 +114,7 @@ public class PhoenixEffect {
      * @param event Phoenix arrows set targets on fire.
      */
     @SubscribeEvent
-    public void onArrowHit(ProjectileImpactEvent event) {
+    public static void onArrowHit(ProjectileImpactEvent event) {
 //        AethericTetranomicon.LOGGER.info("ProjectileImpactEvent detected");
 
         HitResult hitResult = event.getRayTraceResult();
@@ -152,15 +147,6 @@ public class PhoenixEffect {
                 target.setSecondsOnFire(time);
             }
         }
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    public static void addBars(FMLClientSetupEvent event) {
-        IStatGetter phoenixGetter = new StatGetterEffectLevel(phoenix, 1.0);
-        GuiStatBar phoenixBar = new GuiStatBar(0, 0, 59, "tetra.stats.phoenix", 0.0, 1.0, false, phoenixGetter, LabelGetterBasic.noLabel, new TooltipGetterNone("tetra.stats.phoenix.tooltip"));
-
-        WorkbenchStatsGui.addBar(phoenixBar);
-        HoloStatsGui.addBar(phoenixBar);
     }
     
 }

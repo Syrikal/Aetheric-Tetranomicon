@@ -1,28 +1,32 @@
 package com.syric.aetheric_tetranomicon.util;
 
+import com.syric.aetheric_tetranomicon.AethericTetranomicon;
 import com.syric.aetheric_tetranomicon.effects.*;
+import com.syric.aetheric_tetranomicon.registry.ATTetraItemEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import se.mickelus.tetra.event.ModularLooseProjectilesEvent;
 import se.mickelus.tetra.items.modular.ModularItem;
 import se.mickelus.tetra.items.modular.impl.bow.ModularBowItem;
 import se.mickelus.tetra.items.modular.impl.crossbow.AbstractModularCrossbowItem;
 
+@Mod.EventBusSubscriber(modid = AethericTetranomicon.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ArrowUtil {
 
     public static void addTags(ItemStack bowStack, AbstractArrow arrow, Player player, int drawProgress) {
 
         if (bowStack.getItem() instanceof ModularItem modularItem) {
             if (modularItem instanceof ModularBowItem || modularItem instanceof AbstractModularCrossbowItem) {
-                boolean aetheric = modularItem.getEffectLevel(bowStack, AethericEffect.aetheric) > 0;
-                boolean ambrosia_seeker = modularItem.getEffectLevel(bowStack, AmbrosiaSeekerEffect.ambrosia_seeker_weapon) > 0;
-                boolean levitator = modularItem.getEffectLevel(bowStack, LevitatorEffect.levitator_weapon) > 0;
-                boolean tenacity = modularItem.getEffectLevel(bowStack, TenacityEffect.tenacity_weapon) > 0;
-                boolean phoenix = modularItem.getEffectLevel(bowStack, PhoenixEffect.phoenix) > 0;
+                boolean aetheric = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.aetheric) > 0;
+                boolean ambrosia_seeker = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.ambrosia_seeker_weapon) > 0;
+                boolean levitator = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.levitator_weapon) > 0;
+                boolean tenacity = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.tenacity_weapon) > 0;
+                boolean phoenix = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.phoenix) > 0;
 
 
                 if (aetheric) {
@@ -54,11 +58,11 @@ public class ArrowUtil {
 
         if (bowStack.getItem() instanceof ModularItem modularItem) {
             if (modularItem instanceof ModularBowItem || modularItem instanceof AbstractModularCrossbowItem) {
-                boolean aetheric = modularItem.getEffectLevel(bowStack, AethericEffect.aetheric) > 0;
-                boolean ambrosia_seeker = modularItem.getEffectLevel(bowStack, AmbrosiaSeekerEffect.ambrosia_seeker_weapon) > 0;
-                boolean levitator = modularItem.getEffectLevel(bowStack, LevitatorEffect.levitator_weapon) > 0;
-                boolean tenacity = modularItem.getEffectLevel(bowStack, TenacityEffect.tenacity_weapon) > 0;
-                boolean phoenix = modularItem.getEffectLevel(bowStack, PhoenixEffect.phoenix) > 0;
+                boolean aetheric = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.aetheric) > 0;
+                boolean ambrosia_seeker = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.ambrosia_seeker_weapon) > 0;
+                boolean levitator = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.levitator_weapon) > 0;
+                boolean tenacity = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.tenacity_weapon) > 0;
+                boolean phoenix = modularItem.getEffectLevel(bowStack, ATTetraItemEffects.phoenix) > 0;
 
 
                 if (aetheric) {
@@ -89,7 +93,7 @@ public class ArrowUtil {
     }
 
     @SubscribeEvent
-    public void arrowEvent(ModularLooseProjectilesEvent event) {
+    public static void arrowEvent(ModularLooseProjectilesEvent event) {
 
         ItemStack bowStack = event.getFiringStack();
         Player player = event.getShooter();

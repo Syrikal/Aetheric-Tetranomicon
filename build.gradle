@@ -3,14 +3,11 @@ buildscript {
         mavenLocal()
         maven { url = 'https://files.minecraftforge.net/maven' }
         maven { url = "https://plugins.gradle.org/m2/" }
-        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
-        jcenter()
         mavenCentral()
     }
     dependencies {
-        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+', changing: true
+        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '3.+', changing: true
         classpath "com.wynprice.cursemaven:CurseMaven:2.1.1"
-        classpath group: 'org.spongepowered', name: 'mixingradle', version: '0.7-SNAPSHOT'
     }
 }
 
@@ -19,9 +16,8 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
 }
-
-apply plugin: 'org.spongepowered.mixin'
 
 version = mod_version
 group = mod_group_id
@@ -100,6 +96,18 @@ minecraft {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        forRepositories(fg.repository) // Only add this if you're using ForgeGradle, otherwise remove this line
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
     maven {
         name = "cursemaven"
         url = "https://cursemaven.com"
@@ -123,35 +131,36 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     //Tetra (requires mutil)
-    implementation fg.deobf("curse.maven:tetra-289712:8087612")
-    implementation fg.deobf("curse.maven:mutil-351914:7772906")
+    implementation fg.deobf("maven.modrinth:tetra:6.17.1")
+    implementation fg.deobf("maven.modrinth:mutil:6.3.0")
 
     //Aether
-    implementation fg.deobf("curse.maven:aether-255308:5889509")
+    implementation fg.deobf("maven.modrinth:aether:1.20.1-1.5.2-neoforge")
 
     //Aether Redux (requires Aether, terrablender and aeroblender)
-    implementation fg.deobf("curse.maven:aether-redux-867237:5872671")
+    implementation fg.deobf("maven.modrinth:the-aether-redux:2.0.19-1.20.1")
 
     //Deep Aether (requires Aether, geckolib, terrablender, and aeroblender)
-    implementation fg.deobf("curse.maven:deep-aether-852465:5441091")
+    runtimeOnly fg.deobf("maven.modrinth:deep-aether:1.20.1-1.1.7")
 
     //Aether Lost Content (requires Aether and structure gel)
-    implementation fg.deobf("curse.maven:aether-lost-content-318602:4927038")
+    runtimeOnly fg.deobf("maven.modrinth:aether-lost-content:1.2.3")
 
     //Ancient Aether (requires Aeroblender and Terrablender)
-    implementation fg.deobf("curse.maven:ancient-aether-886751:6013933")
+    runtimeOnly fg.deobf("maven.modrinth:ancient-aether:0.9.10")
 
     //Aether Treasure Reforging
-    implementation fg.deobf("curse.maven:aether-treasure-reforging-1016302:5759738")
+    runtimeOnly fg.deobf("maven.modrinth:aether-treasure-reforging:1.20.1-1.0.1-neoforge")
 
     //Requirements
-    implementation fg.deobf("curse.maven:geckolib-388172:5190346")
-    implementation fg.deobf("curse.maven:terrablender-563928:5068218")
-    implementation fg.deobf("curse.maven:aeroblender-879879:4789008")
-    implementation fg.deobf("curse.maven:structure-gel-api-378802:5188368")
+    runtimeOnly fg.deobf("maven.modrinth:geckolib:l8N3pwg6")
+    runtimeOnly fg.deobf("maven.modrinth:terrablender:3.0.1.11")
+    runtimeOnly fg.deobf("maven.modrinth:aeroblender:Q9Ek6EKB")
+    runtimeOnly fg.deobf("maven.modrinth:structure-gel-api:2.16.2")
 
     //JEI
-    implementation fg.deobf("curse.maven:jei-238222:4712868")
+    runtimeOnly fg.deobf("maven.modrinth:jei:15.75.0.244")
+    runtimeOnly fg.deobf("maven.modrinth:mezzconfig:Jwr2EwNV")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 

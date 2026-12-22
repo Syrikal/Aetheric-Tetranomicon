@@ -13,8 +13,8 @@ import se.mickelus.tetra.items.modular.ModularItem;
 
 import java.util.List;
 
-@Mixin(ModularItem.class)
-public class MixinModularItem {
+@Mixin(value = ModularItem.class, remap = false)
+public abstract class MixinModularItem {
 
     @Inject(method = "appendHoverText", at = @At("TAIL"))
     private void injected(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flag, CallbackInfo ci) {

@@ -1,7 +1,7 @@
 package com.syric.aetheric_tetranomicon.mixin;
 
 import com.aetherteam.aether.event.hooks.AbilityHooks;
-import com.syric.aetheric_tetranomicon.effects.AethericEffect;
+import com.syric.aetheric_tetranomicon.registry.ATTetraItemEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import se.mickelus.tetra.items.modular.ModularItem;
 
-@Mixin(AbilityHooks.WeaponHooks.class)
-public class MixinWeaponHooks {
+@Mixin(value = AbilityHooks.WeaponHooks.class, remap = false)
+public abstract class MixinWeaponHooks {
 
     @Inject(method = "reduceWeaponEffectiveness", at = @At("HEAD"), cancellable = true, remap = false)
     private static void injected(LivingEntity target, Entity source, float damage, CallbackInfoReturnable<Float> cir) {
@@ -29,8 +29,8 @@ public class MixinWeaponHooks {
             if (!stack.isEmpty() && !stack.getAttributeModifiers(EquipmentSlot.MAINHAND).isEmpty() && !stack.getAttributeModifiers(EquipmentSlot.MAINHAND).get(Attributes.ATTACK_DAMAGE).isEmpty()) {
                 if (stack.getItem() instanceof ModularItem modularItem) {
 //                    AethericTetranomicon.LOGGER.info("WeaponHooks mixin detected modular tool");
-                    aetheric = modularItem.getEffectLevel(stack, AethericEffect.aetheric) > 0;
-//                    AethericTetranomicon.LOGGER.info("AbilityHooks mixin detected Aetheric level " + modularItem.getEffectLevel(stack, AethericEffect.aetheric));
+                    aetheric = modularItem.getEffectLevel(stack, ATTetraItemEffects.aetheric) > 0;
+//                    AethericTetranomicon.LOGGER.info("AbilityHooks mixin detected Aetheric level " + modularItem.getEffectLevel(stack, ATTetraItemEffects.aetheric));
                 }
             }
         }

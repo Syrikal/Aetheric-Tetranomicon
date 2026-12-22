@@ -1,10 +1,14 @@
 package com.syric.aetheric_tetranomicon.effects;
 
 import com.aetherteam.aether.item.AetherItems;
+import com.syric.aetheric_tetranomicon.AethericTetranomicon;
+import com.syric.aetheric_tetranomicon.compat.ReduxCompat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -13,43 +17,33 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
 import net.minecraftforge.event.ItemStackedOnOtherEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.zepalesque.redux.client.audio.ReduxSoundEvents;
-import net.zepalesque.redux.item.ReduxItems;
-import se.mickelus.tetra.blocks.workbench.gui.WorkbenchStatsGui;
-import se.mickelus.tetra.effect.ItemEffect;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.common.Mod;
 import se.mickelus.tetra.event.ModularItemDamageEvent;
-import se.mickelus.tetra.gui.stats.bar.GuiStatBar;
-import se.mickelus.tetra.gui.stats.getter.IStatGetter;
-import se.mickelus.tetra.gui.stats.getter.LabelGetterBasic;
-import se.mickelus.tetra.gui.stats.getter.StatGetterEffectLevel;
-import se.mickelus.tetra.gui.stats.getter.TooltipGetterNone;
 import se.mickelus.tetra.items.modular.ModularItem;
-import se.mickelus.tetra.items.modular.impl.holo.gui.craft.HoloStatsGui;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class VeridiumInfusionEffect {
-    public static final ItemEffect veridium_infusable = ItemEffect.get("aetheric_tetranomicon:veridium_infusable");
-    private static final UUID ATTACK_SPEED_MODIFIER = UUID.fromString("799c33ad-289a-41de-a707-fcd262ffe40f");
+import static com.syric.aetheric_tetranomicon.registry.ATTetraItemEffects.veridium_infusable;
 
+@Mod.EventBusSubscriber(modid = AethericTetranomicon.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public class VeridiumInfusionEffect {
+    private static final UUID ATTACK_SPEED_MODIFIER = UUID.fromString("799c33ad-289a-41de-a707-fcd262ffe40f");
 
     //Handle mining speed
     /**
      * @param event Infused veridium tools have increased mining speed.
      */
     @SubscribeEvent
-    public void mineEvent(PlayerEvent.BreakSpeed event) {
+    public static void mineEvent(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
         ItemStack heldStack = player.getMainHandItem();
         if (heldStack.getItem() instanceof ModularItem item) {
@@ -72,7 +66,7 @@ public class VeridiumInfusionEffect {
      * @param event Infused veridium tools use 4x as much durability.
      */
     @SubscribeEvent
-    public void durabilityEvent(ModularItemDamageEvent event) {
+    public static void durabilityEvent(ModularItemDamageEvent event) {
         ItemStack stack = event.getItemStack();
         ModularItem modularItem = (ModularItem) stack.getItem();
         int level = modularItem.getEffectLevel(stack, veridium_infusable);
@@ -95,8 +89,10 @@ public class VeridiumInfusionEffect {
             if (level > 0) {
                 MutableComponent component = Component.translatable("tooltip.aether_redux.ambrosium_charge", getInfusionLevel(stack)).withStyle(ChatFormatting.GRAY);
                 tooltipComponents.add(component);
-                Component c = ReduxItems.TooltipUtils.SHIFT_OR_DEFAULT.apply(Component.translatable("gui.aether_redux.infusion_tooltip"));
-                tooltipComponents.add(c);
+                if (ModList.get().isLoaded("aether_redux")) {
+                    Component c = ReduxCompat.getInfusionComponent();
+                    tooltipComponents.add(c);
+                }
             }
         }
         return tooltipComponents;
@@ -107,7 +103,7 @@ public class VeridiumInfusionEffect {
      * @param event Veridium tools can be infused by adding ambrosium shards.
      */
     @SubscribeEvent
-    public void infuseEvent(ItemStackedOnOtherEvent event) {
+    public static void infuseEvent(ItemStackedOnOtherEvent event) {
 //        AethericTetranomicon.LOGGER.info("ItemStackedOnOtherEvent detected");
         ItemStack carriedItemStack = event.getStackedOnItem();
         ItemStack stackedOnItemStack = event.getCarriedItem();
@@ -132,7 +128,8 @@ public class VeridiumInfusionEffect {
             if (veridium && allowed_slot && carried_is_ambrosium && right_click && not_full_charge) {
 //                AethericTetranomicon.LOGGER.info("Attempting to increase infusion level");
                 increaseInfusionLevel(stackedOnItemStack);
-                player.playSound(ReduxSoundEvents.INFUSE_ITEM.get(), 0.8F, 0.8F + player.level().getRandom().nextFloat() * 0.4F);
+                SoundEvent soundToPlay = ModList.get().isLoaded("aether_redux") ? ReduxCompat.getInfusionSound() : SoundEvents.ZOMBIE_VILLAGER_CURE;
+                player.playSound(soundToPlay, 0.8F, 0.8F + player.level().getRandom().nextFloat() * 0.4F);
                 carriedItemStack.shrink(1);
                 event.setCanceled(true);
             }
@@ -144,7 +141,7 @@ public class VeridiumInfusionEffect {
      * @param event Infused veridium tools reduce their charge when they break a block.
      */
     @SubscribeEvent
-    public void breakEvent(BlockEvent.BreakEvent event) {
+    public static void breakEvent(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
         ItemStack heldStack = player.getMainHandItem();
         if (heldStack.getItem() instanceof ModularItem item) {
@@ -161,11 +158,12 @@ public class VeridiumInfusionEffect {
             }
         }
     }
+
     /**
      * @param event Infused veridium tools reduce their charge when they damage an enemy.
      */
     @SubscribeEvent
-    public void damageEvent(LivingHurtEvent event) {
+    public static void damageEvent(LivingHurtEvent event) {
         Entity entity = event.getSource().getEntity();
         if (entity instanceof Player player) {
             ItemStack heldStack = player.getMainHandItem();
@@ -187,7 +185,7 @@ public class VeridiumInfusionEffect {
 
     //Handle swing speed
     @SubscribeEvent
-    public void modifySwingSpeed(ItemAttributeModifierEvent event) {
+    public static void modifySwingSpeed(ItemAttributeModifierEvent event) {
         ItemStack stack = event.getItemStack();
         if (stack.getItem() instanceof ModularItem modularItem && modularItem.getEffectLevel(stack, veridium_infusable) > 0 && getInfusionLevel(stack) > 0) {
 //            AethericTetranomicon.LOGGER.info("Found infused veridium item");
@@ -202,7 +200,6 @@ public class VeridiumInfusionEffect {
         }
     }
 
-
     //Handle checking charge
     private static int getInfusionLevel(ItemStack itemStack) {
         CompoundTag compound = itemStack.hasTag() ? itemStack.getOrCreateTag().copy() : new CompoundTag();
@@ -210,32 +207,25 @@ public class VeridiumInfusionEffect {
     }
 
     //Handle changing charge (increase by 8 to max of 64, decrease by 1 to min of 0)
-    private void increaseInfusionLevel(ItemStack itemStack) {
+    private static void increaseInfusionLevel(ItemStack itemStack) {
         int previousLevel = getInfusionLevel(itemStack);
         int newLevel = Math.min(previousLevel + 8, 64);
         setInfusionLevel(itemStack, newLevel);
     }
-    private void decreaseInfusionLevel(ItemStack itemStack) {
+
+    private static void decreaseInfusionLevel(ItemStack itemStack) {
         int previousLevel = getInfusionLevel(itemStack);
         int newLevel = Math.max(previousLevel - 1, 0);
         setInfusionLevel(itemStack, newLevel);
     }
-    private void setInfusionLevel(ItemStack itemStack, int level) {
+
+    private static void setInfusionLevel(ItemStack itemStack, int level) {
         level = Math.max(level, 0);
         level = Math.min(level, 64);
         CompoundTag compoundTag = itemStack.hasTag() ? itemStack.getOrCreateTag().copy() : new CompoundTag();
         compoundTag.putInt("veridium_infusion_charge", level);
         itemStack.setTag(compoundTag);
 //        AethericTetranomicon.LOGGER.info(String.format("setInfusionLevel attempted to set an item's charge to %s", level));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    public static void addBars(FMLClientSetupEvent event) {
-        IStatGetter veridium_infusableGetter = new StatGetterEffectLevel(veridium_infusable, 1.0);
-        GuiStatBar veridium_infusableBar = new GuiStatBar(0, 0, 59, "tetra.stats.veridium_infusable", 0.0, 1.0, false, veridium_infusableGetter, LabelGetterBasic.noLabel, new TooltipGetterNone("tetra.stats.veridium_infusable.tooltip"));
-
-        WorkbenchStatsGui.addBar(veridium_infusableBar);
-        HoloStatsGui.addBar(veridium_infusableBar);
     }
 
 }

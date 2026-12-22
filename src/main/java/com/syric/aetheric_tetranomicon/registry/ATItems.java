@@ -14,11 +14,12 @@ import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
 @Mod.EventBusSubscriber(
-        modid = "aetheric_tetranomicon",
+        modid = AethericTetranomicon.MODID,
         bus = Mod.EventBusSubscriber.Bus.MOD
 )
 public class ATItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, AethericTetranomicon.MODID);
+
     public static final RegistryObject<Item> VALKYRIAN_SCRAP = ITEMS.register("valkyrian_scrap", () -> new Item(new Item.Properties()));
     public static final RegistryObject<Item> PHOENIX_SCRAP = ITEMS.register("phoenix_scrap", () -> new Item(new Item.Properties()));
 

@@ -3,6 +3,7 @@ package com.syric.aetheric_tetranomicon.effects;
 import com.aetherteam.aether.block.AetherBlocks;
 import com.aetherteam.aether.item.AetherItems;
 import com.aetherteam.aether.item.EquipmentUtil;
+import com.syric.aetheric_tetranomicon.AethericTetranomicon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -13,33 +14,25 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import se.mickelus.tetra.blocks.workbench.gui.WorkbenchStatsGui;
-import se.mickelus.tetra.effect.ItemEffect;
-import se.mickelus.tetra.gui.stats.bar.GuiStatBar;
-import se.mickelus.tetra.gui.stats.getter.IStatGetter;
-import se.mickelus.tetra.gui.stats.getter.LabelGetterBasic;
-import se.mickelus.tetra.gui.stats.getter.StatGetterEffectLevel;
-import se.mickelus.tetra.gui.stats.getter.TooltipGetterNone;
+import net.minecraftforge.fml.common.Mod;
 import se.mickelus.tetra.items.modular.ModularItem;
-import se.mickelus.tetra.items.modular.impl.holo.gui.craft.HoloStatsGui;
 
+import static com.syric.aetheric_tetranomicon.registry.ATTetraItemEffects.tenacity_tool;
+import static com.syric.aetheric_tetranomicon.registry.ATTetraItemEffects.tenacity_weapon;
+
+@Mod.EventBusSubscriber(modid = AethericTetranomicon.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class TenacityEffect {
-    public static final ItemEffect tenacity_tool = ItemEffect.get("aetheric_tetranomicon:tenacity_tool");
-    public static final ItemEffect tenacity_weapon = ItemEffect.get("aetheric_tetranomicon:tenacity_weapon");
 
     /**
      * @param event
      * Zanite tools increase their mining speed as their durability decreases.
      */
     @SubscribeEvent
-    public void mineEvent(PlayerEvent.BreakSpeed event) {
+    public static void mineEvent(PlayerEvent.BreakSpeed event) {
         Player player = event.getEntity();
         ItemStack heldStack = player.getMainHandItem();
         if (heldStack.getItem() instanceof ModularItem item) {
@@ -57,7 +50,7 @@ public class TenacityEffect {
      * Zanite weapons increase their damage as their durability decreases.
      */
     @SubscribeEvent
-    public void attackEvent(LivingDamageEvent event) {
+    public static void attackEvent(LivingDamageEvent event) {
         DamageSource damageSource = event.getSource();
         Entity sourceEntity = damageSource.getDirectEntity();
 
@@ -85,7 +78,7 @@ public class TenacityEffect {
      * @param event Zanite arrows increase in damage as their durability decreases.
      */
     @SubscribeEvent
-    public void onArrowHit(LivingDamageEvent event) {
+    public static void onArrowHit(LivingDamageEvent event) {
 //        AethericTetranomicon.LOGGER.info("LivingDamageEvent detected");
         Entity source = event.getSource().getDirectEntity();
 
@@ -129,7 +122,7 @@ public class TenacityEffect {
      * @param event Zanite tools drop golden amber from golden oak logs.
      */
     @SubscribeEvent
-    public void breakEvent(BlockEvent.BreakEvent event) {
+    public static void breakEvent(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
         Level level = player.level();
         BlockPos blockPos = event.getPos();
@@ -150,20 +143,6 @@ public class TenacityEffect {
                 level.addFreshEntity(itemEntity);
             }
         }
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    public static void addBars(FMLClientSetupEvent event) {
-        IStatGetter tenacityToolGetter = new StatGetterEffectLevel(tenacity_tool, 1.0);
-        GuiStatBar tenacityToolBar = new GuiStatBar(0, 0, 59, "tetra.stats.tenacity_tool", 0.0, 1.0, false, tenacityToolGetter, LabelGetterBasic.noLabel, new TooltipGetterNone("tetra.stats.tenacity_tool.tooltip"));
-
-        IStatGetter tenacityWeaponGetter = new StatGetterEffectLevel(tenacity_weapon, 1.0);
-        GuiStatBar tenacityWeaponBar = new GuiStatBar(0, 0, 59, "tetra.stats.tenacity_weapon", 0.0, 1.0, false, tenacityWeaponGetter, LabelGetterBasic.noLabel, new TooltipGetterNone("tetra.stats.tenacity_weapon.tooltip"));
-
-        WorkbenchStatsGui.addBar(tenacityToolBar);
-        HoloStatsGui.addBar(tenacityToolBar);
-        WorkbenchStatsGui.addBar(tenacityWeaponBar);
-        HoloStatsGui.addBar(tenacityWeaponBar);
     }
 
 }

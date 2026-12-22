@@ -12,15 +12,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import se.mickelus.tetra.items.modular.ModularItem;
 
-@Mixin(DoubleDrops.class)
-public class MixinDoubleDrops {
+@Mixin(value = DoubleDrops.class, remap = false)
+public abstract class MixinDoubleDrops {
 
     @Inject(method = "run", at = @At("RETURN"), cancellable = true)
     private void injected(ItemStack dropStack, LootContext context, CallbackInfoReturnable<ItemStack> cir) {
 
 //        AethericTetranomicon.LOGGER.info("DoubleDrops mixin checking whether to double drops. Initial drop size: " + dropStack.getCount());
 //        AethericTetranomicon.LOGGER.info("CIR attempting to return stack of size: " + cir.getReturnValue().getCount());
-
 
         ItemStack toolStack = context.getParamOrNull(LootContextParams.TOOL);
         BlockState blockState = context.getParamOrNull(LootContextParams.BLOCK_STATE);
@@ -33,7 +32,5 @@ public class MixinDoubleDrops {
 //            AethericTetranomicon.LOGGER.info("DoubleDrops mixin has set drop size to " + cir.getReturnValue().getCount());
         }
 //        AethericTetranomicon.LOGGER.info("DoubleDrops mixin did not detect modular item. Theoretically, should do nothing.");
-
     }
-
 }

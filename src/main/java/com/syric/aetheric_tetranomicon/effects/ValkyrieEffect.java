@@ -2,6 +2,7 @@ package com.syric.aetheric_tetranomicon.effects;
 
 import com.aetherteam.aether.block.AetherBlocks;
 import com.aetherteam.aether.item.AetherItems;
+import com.syric.aetheric_tetranomicon.AethericTetranomicon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -9,29 +10,21 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import se.mickelus.tetra.blocks.workbench.gui.WorkbenchStatsGui;
-import se.mickelus.tetra.effect.ItemEffect;
-import se.mickelus.tetra.gui.stats.bar.GuiStatBar;
-import se.mickelus.tetra.gui.stats.getter.IStatGetter;
-import se.mickelus.tetra.gui.stats.getter.LabelGetterBasic;
-import se.mickelus.tetra.gui.stats.getter.StatGetterEffectLevel;
-import se.mickelus.tetra.gui.stats.getter.TooltipGetterNone;
+import net.minecraftforge.fml.common.Mod;
 import se.mickelus.tetra.items.modular.ModularItem;
-import se.mickelus.tetra.items.modular.impl.holo.gui.craft.HoloStatsGui;
 
+import static com.syric.aetheric_tetranomicon.registry.ATTetraItemEffects.valkyrie;
+
+@Mod.EventBusSubscriber(modid = AethericTetranomicon.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ValkyrieEffect {
-    public static final ItemEffect valkyrie = ItemEffect.get("aetheric_tetranomicon:valkyrie");
 
     /**
      * @param event Valkyrian tools drop golden amber from golden oak logs.
      */
     @SubscribeEvent
-    public void breakEvent(BlockEvent.BreakEvent event) {
+    public static void breakEvent(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
         Level level = player.level();
         BlockPos blockPos = event.getPos();
@@ -54,12 +47,4 @@ public class ValkyrieEffect {
         }
     }
 
-    @OnlyIn(Dist.CLIENT)
-    public static void addBars(FMLClientSetupEvent event) {
-        IStatGetter valkyrieGetter = new StatGetterEffectLevel(valkyrie, 1.0);
-        GuiStatBar valkyrieBar = new GuiStatBar(0, 0, 59, "tetra.stats.valkyrie", 0.0, 1.0, false, valkyrieGetter, LabelGetterBasic.noLabel, new TooltipGetterNone("tetra.stats.valkyrie.tooltip"));
-
-        WorkbenchStatsGui.addBar(valkyrieBar);
-        HoloStatsGui.addBar(valkyrieBar);
-    }
 }

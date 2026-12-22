@@ -14,13 +14,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import se.mickelus.tetra.items.modular.ModularItem;
 
-@Mixin(DoubleDropsModifier.class)
-public class MixinDoubleDropsModifier {
+@Mixin(value = DoubleDropsModifier.class,remap = false)
+public abstract class MixinDoubleDropsModifier {
 
     @Inject(method = "doApply", at = @At("RETURN"), cancellable = true, remap = false)
     private void injected(ObjectArrayList<ItemStack> lootStacks, LootContext context, CallbackInfoReturnable<ObjectArrayList<ItemStack>> cir) {
-        Entity entity = (Entity) context.getParamOrNull(LootContextParams.DIRECT_KILLER_ENTITY);
-        Entity target = (Entity) context.getParamOrNull(LootContextParams.THIS_ENTITY);
+        Entity entity = context.getParamOrNull(LootContextParams.DIRECT_KILLER_ENTITY);
+        Entity target = context.getParamOrNull(LootContextParams.THIS_ENTITY);
 
         if (entity instanceof LivingEntity livingEntity) {
             ItemStack toolStack = livingEntity.getMainHandItem();

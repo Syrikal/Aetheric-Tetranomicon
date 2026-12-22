@@ -5,6 +5,7 @@ import com.aetherteam.aether.block.AetherBlocks;
 import com.aetherteam.aether.block.miscellaneous.FloatingBlock;
 import com.aetherteam.aether.entity.block.FloatingBlockEntity;
 import com.aetherteam.aether.item.AetherItems;
+import com.syric.aetheric_tetranomicon.AethericTetranomicon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,40 +24,32 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.common.TierSortingRegistry;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import se.mickelus.tetra.blocks.workbench.gui.WorkbenchStatsGui;
-import se.mickelus.tetra.effect.ItemEffect;
-import se.mickelus.tetra.gui.stats.bar.GuiStatBar;
-import se.mickelus.tetra.gui.stats.getter.IStatGetter;
-import se.mickelus.tetra.gui.stats.getter.LabelGetterBasic;
-import se.mickelus.tetra.gui.stats.getter.StatGetterEffectLevel;
-import se.mickelus.tetra.gui.stats.getter.TooltipGetterNone;
+import net.minecraftforge.fml.common.Mod;
 import se.mickelus.tetra.items.modular.ItemModularHandheld;
 import se.mickelus.tetra.items.modular.ModularItem;
-import se.mickelus.tetra.items.modular.impl.holo.gui.craft.HoloStatsGui;
 import se.mickelus.tetra.util.TierHelper;
 import se.mickelus.tetra.util.ToolActionHelper;
 
 import java.util.Objects;
 
+import static com.syric.aetheric_tetranomicon.registry.ATTetraItemEffects.levitator_tool;
+import static com.syric.aetheric_tetranomicon.registry.ATTetraItemEffects.levitator_weapon;
+
+@Mod.EventBusSubscriber(modid = AethericTetranomicon.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class LevitatorEffect {
-    public static final ItemEffect levitator_tool = ItemEffect.get("aetheric_tetranomicon:levitator_tool");
-    public static final ItemEffect levitator_weapon = ItemEffect.get("aetheric_tetranomicon:levitator_weapon");
 
     /**
      * @param event
      * Gravitite tools can be used to levitate blocks.
      */
     @SubscribeEvent
-    public void rightClickBlockEvent(PlayerInteractEvent.RightClickBlock event) {
+    public static void rightClickBlockEvent(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
         ItemStack heldStack = player.getMainHandItem();
 
@@ -94,13 +87,10 @@ public class LevitatorEffect {
                     } else {
                         player.swing(hand);
                     }
-
 //                        event.setResult(InteractionResult.sidedSuccess(level.isClientSide()));
                 }
-
 //                return false;
             }
-
         }
     }
 
@@ -110,7 +100,7 @@ public class LevitatorEffect {
      * Gravitite weapons can be used to throw enemies into the air.
      */
     @SubscribeEvent
-    public void attackEvent(LivingAttackEvent event) {
+    public static void attackEvent(LivingAttackEvent event) {
         LivingEntity target = event.getEntity();
         DamageSource damageSource = event.getSource();
         Entity sourceEntity = damageSource.getDirectEntity();
@@ -138,7 +128,7 @@ public class LevitatorEffect {
 //                    AethericTetranomicon.LOGGER.info("Target's delta movement after push is " + target.getDeltaMovement());
                     target.hurtMarked = true;
                     target.setOnGround(false);
-//                    target.setSecondsOnFire(1);
+//                    target.setSecondsOnFire(1); //Testing only!
 
                     if (target instanceof ServerPlayer serverPlayer) {
                         serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
@@ -153,7 +143,7 @@ public class LevitatorEffect {
      * @param event Levitator arrows throw targets into the air.
      */
     @SubscribeEvent
-    public void onArrowHit(ProjectileImpactEvent event) {
+    public static void onArrowHit(ProjectileImpactEvent event) {
 //        AethericTetranomicon.LOGGER.info("ProjectileImpactEvent detected");
 
         HitResult hitResult = event.getRayTraceResult();
@@ -194,7 +184,7 @@ public class LevitatorEffect {
      * @param event Gravitite tools drop golden amber from golden oak logs.
      */
     @SubscribeEvent
-    public void breakEvent(BlockEvent.BreakEvent event) {
+    public static void breakEvent(BlockEvent.BreakEvent event) {
         Player player = event.getPlayer();
         Level level = player.level();
         BlockPos blockPos = event.getPos();
@@ -217,30 +207,14 @@ public class LevitatorEffect {
         }
     }
 
-
-    private boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
+    private static boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
         if (stack.getItem() instanceof ItemModularHandheld) {
-            return ToolActionHelper.getAppropriateTools(state).stream().map((requiredTool) -> {
-                return ((ItemModularHandheld) stack.getItem()).getHarvestTier(stack, requiredTool);
-            }).map(TierHelper::getTier).filter(Objects::nonNull).anyMatch((tier) -> {
-                return TierSortingRegistry.isCorrectTierForDrops(tier, state);
-            });
+            return ToolActionHelper.getAppropriateTools(state).stream()
+                    .map((requiredTool) -> ((ItemModularHandheld) stack.getItem()).getHarvestTier(stack, requiredTool))
+                    .map(TierHelper::getTier).filter(Objects::nonNull)
+                    .anyMatch((tier) -> TierSortingRegistry.isCorrectTierForDrops(tier, state));
         }
         return false;
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    public static void addBars(FMLClientSetupEvent event) {
-        IStatGetter levitatorToolGetter = new StatGetterEffectLevel(levitator_tool, 1.0);
-        GuiStatBar levitatorToolBar = new GuiStatBar(0, 0, 59, "tetra.stats.levitator_tool", 0.0, 1.0, false, levitatorToolGetter, LabelGetterBasic.noLabel, new TooltipGetterNone("tetra.stats.levitator_tool.tooltip"));
-
-        IStatGetter levitatorWeaponGetter = new StatGetterEffectLevel(levitator_weapon, 1.0);
-        GuiStatBar levitatorWeaponBar = new GuiStatBar(0, 0, 59, "tetra.stats.levitator_weapon", 0.0, 1.0, false, levitatorWeaponGetter, LabelGetterBasic.noLabel, new TooltipGetterNone("tetra.stats.levitator_weapon.tooltip"));
-
-        WorkbenchStatsGui.addBar(levitatorToolBar);
-        HoloStatsGui.addBar(levitatorToolBar);
-        WorkbenchStatsGui.addBar(levitatorWeaponBar);
-        HoloStatsGui.addBar(levitatorWeaponBar);
     }
 
 }
